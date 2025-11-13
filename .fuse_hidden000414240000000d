@@ -1,0 +1,18 @@
+✅ Content Fetcher Server running on http://localhost:3002
+🌐 API endpoint: /api/fetch-website?url=https://vnexpress.net
+📄 Test: http://localhost:3002/api/fetch-website?url=https://vnexpress.net
+Fetching content from: https://vnexpress.net
+Fetching content from: https://vnexpress.net
+Fetching content from: https://vnexpress.net
+Fetching content from: https://example.com
+Fetching content from: https://vnexpress.net
+Fetching content from: https://github.com/
+Fetching content from: https://tuoitre.vn/
+Fetching content from: https://example.com
+Fetching content from: https://youtube.com
+Fetching content from: https://example.com
+Fetching content from: https://example.com
+Fetching content from: https://vnexpress.net
+Fetching content from: https://tuoitre.vn/
+Fetching content from: https://example.com
+Fetching content from: https://vnexpress.net
