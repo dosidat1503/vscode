@@ -1,488 +1,557 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>AI Website Assistant</title>
-	<style>
-		* {
-			margin: 0;
-			padding: 0;
-			box-sizing: border-box;
-		}
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>AI Website Assistant</title>
+		<style>
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
 
-		body {
-			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-			background: #1e1e1e;
-			color: #cccccc;
-			height: 100vh;
-			display: flex;
-			flex-direction: column;
-		}
+			body {
+				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+					sans-serif;
+				background: #1e1e1e;
+				color: #cccccc;
+				height: 100vh;
+				display: flex;
+				flex-direction: column;
+			}
 
-		.ai-app-container {
-			display: flex;
-			height: 100%;
-			flex: 1;
-		}
+			.ai-app-container {
+				display: flex;
+				height: 100%;
+				flex: 1;
+			}
 
-		.browser-widget {
-			width: 80%;
-			display: flex;
-			flex-direction: column;
-			background: #2d2d30;
-		}
+			.browser-widget {
+				width: 80%;
+				display: flex;
+				flex-direction: column;
+				background: #2d2d30;
+			}
 
-		.url-bar {
-			background: #3c3c3c;
-			padding: 10px;
-			display: flex;
-			gap: 8px;
-			align-items: center;
-			border-bottom: 1px solid #555;
-		}
+			.url-bar {
+				background: #3c3c3c;
+				padding: 10px;
+				display: flex;
+				gap: 8px;
+				align-items: center;
+				border-bottom: 1px solid #555;
+			}
 
-		.url-input {
-			flex: 1;
-			background: #1e1e1e;
-			border: 1px solid #555;
-			color: #cccccc;
-			padding: 8px 12px;
-			border-radius: 3px;
-			outline: none;
-			font-size: 13px;
-		}
+			.url-input {
+				flex: 1;
+				background: #1e1e1e;
+				border: 1px solid #555;
+				color: #cccccc;
+				padding: 8px 12px;
+				border-radius: 3px;
+				outline: none;
+				font-size: 13px;
+			}
 
-		.load-button {
-			background: #0e639c;
-			color: white;
-			border: none;
-			padding: 8px 16px;
-			border-radius: 3px;
-			cursor: pointer;
-			font-size: 13px;
-		}
+			.load-button {
+				background: #0e639c;
+				color: white;
+				border: none;
+				padding: 8px 16px;
+				border-radius: 3px;
+				cursor: pointer;
+				font-size: 13px;
+			}
 
-		.load-button:hover:not(:disabled) {
-			background: #1177bb;
-		}
+			.load-button:hover:not(:disabled) {
+				background: #1177bb;
+			}
 
-		.load-button:disabled {
-			background: #555;
-			cursor: not-allowed;
-		}
+			.load-button:disabled {
+				background: #555;
+				cursor: not-allowed;
+			}
 
-		.browser-content {
-			flex: 1;
-			position: relative;
-			background: white;
-			overflow-y: auto;
-		}
+			.browser-content {
+				flex: 1;
+				position: relative;
+				background: white;
+				overflow-y: auto;
+			}
 
-		.website-display {
-			padding: 20px;
-			background: white;
-			color: #333;
-			height: 100%;
-			font-family: Arial, sans-serif;
-		}
+			.website-display {
+				padding: 20px;
+				background: white;
+				color: #333;
+				height: 100%;
+				font-family: Arial, sans-serif;
+			}
 
-		.website-header {
-			background: #c41e3a;
-			color: white;
-			padding: 15px;
-			margin: -20px -20px 20px -20px;
-			border-radius: 0;
-		}
+			.website-header {
+				background: #c41e3a;
+				color: white;
+				padding: 15px;
+				margin: -20px -20px 20px -20px;
+				border-radius: 0;
+			}
 
-		.website-title {
-			font-size: 20px;
-			font-weight: bold;
-			margin-bottom: 5px;
-		}
+			.website-title {
+				font-size: 20px;
+				font-weight: bold;
+				margin-bottom: 5px;
+			}
 
-		.website-url {
-			font-size: 12px;
-			opacity: 0.8;
-		}
+			.website-url {
+				font-size: 12px;
+				opacity: 0.8;
+			}
 
-		.content-section {
-			margin-bottom: 20px;
-			padding: 15px;
-			border-left: 3px solid #0e639c;
-			background: #f8f9fa;
-		}
+			.content-section {
+				margin-bottom: 20px;
+				padding: 15px;
+				border-left: 3px solid #0e639c;
+				background: #f8f9fa;
+			}
 
-		.content-section h3 {
-			color: #0e639c;
-			margin-bottom: 10px;
-		}
+			.content-section h3 {
+				color: #0e639c;
+				margin-bottom: 10px;
+			}
 
-		.headlines {
-			list-style: none;
-		}
+			.headlines {
+				list-style: none;
+			}
 
-		.headlines li {
-			padding: 8px 0;
-			border-bottom: 1px solid #eee;
-			cursor: pointer;
-		}
+			.headlines li {
+				padding: 8px 0;
+				border-bottom: 1px solid #eee;
+				cursor: pointer;
+			}
 
-		.headlines li:hover {
-			background: #f0f0f0;
-		}
+			.headlines li:hover {
+				background: #f0f0f0;
+			}
 
-		.loading-overlay {
-			position: absolute;
-			top: 0;
-			left: 0;
-			right: 0;
-			bottom: 0;
-			background: rgba(0, 0, 0, 0.8);
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			color: white;
-			font-size: 16px;
-			z-index: 1000;
-			flex-direction: column;
-			gap: 10px;
-		}
+			.loading-overlay {
+				position: absolute;
+				top: 0;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				background: rgba(0, 0, 0, 0.8);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: white;
+				font-size: 16px;
+				z-index: 1000;
+				flex-direction: column;
+				gap: 10px;
+			}
 
-		.chat-widget {
-			width: 20%;
-			display: flex;
-			flex-direction: column;
-			background: #252526;
-			border-left: 1px solid #3c3c3c;
-		}
+			.chat-widget {
+				width: 20%;
+				display: flex;
+				flex-direction: column;
+				background: #252526;
+				border-left: 1px solid #3c3c3c;
+			}
 
-		.chat-header {
-			background: #3c3c3c;
-			padding: 12px;
-			text-align: center;
-			font-weight: 500;
-			border-bottom: 1px solid #555;
-		}
+			.chat-header {
+				background: #3c3c3c;
+				padding: 12px;
+				text-align: center;
+				font-weight: 500;
+				border-bottom: 1px solid #555;
+			}
 
-		.messages-container {
-			flex: 1;
-			overflow-y: auto;
-			padding: 10px;
-			display: flex;
-			flex-direction: column;
-			gap: 8px;
-		}
+			.messages-container {
+				flex: 1;
+				overflow-y: auto;
+				padding: 10px;
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+			}
 
-		.message {
-			padding: 8px 12px;
-			border-radius: 6px;
-			max-width: 90%;
-			font-size: 13px;
-			line-height: 1.4;
-			word-wrap: break-word;
-		}
+			.message {
+				padding: 8px 12px;
+				border-radius: 6px;
+				max-width: 90%;
+				font-size: 13px;
+				line-height: 1.4;
+				word-wrap: break-word;
+			}
 
-		.message.user {
-			background: #0e639c;
-			color: white;
-			align-self: flex-end;
-		}
+			.message.user {
+				background: #0e639c;
+				color: white;
+				align-self: flex-end;
+			}
 
-		.message.assistant {
-			background: #3c3c3c;
-			color: #cccccc;
-			align-self: flex-start;
-		}
+			.message.assistant {
+				background: #3c3c3c;
+				color: #cccccc;
+				align-self: flex-start;
+			}
 
-		.input-container {
-			padding: 10px;
-			border-top: 1px solid #3c3c3c;
-		}
+			.input-container {
+				padding: 10px;
+				border-top: 1px solid #3c3c3c;
+			}
 
-		.message-input {
-			width: 100%;
-			background: #3c3c3c;
-			border: 1px solid #555;
-			color: #cccccc;
-			padding: 8px;
-			border-radius: 3px;
-			outline: none;
-			font-size: 13px;
-			resize: vertical;
-			min-height: 60px;
-			margin-bottom: 8px;
-		}
+			.message-input {
+				width: 100%;
+				background: #3c3c3c;
+				border: 1px solid #555;
+				color: #cccccc;
+				padding: 8px;
+				border-radius: 3px;
+				outline: none;
+				font-size: 13px;
+				resize: vertical;
+				min-height: 60px;
+				margin-bottom: 8px;
+			}
 
-		.send-button {
-			width: 100%;
-			background: #0e639c;
-			color: white;
-			border: none;
-			padding: 8px;
-			border-radius: 3px;
-			cursor: pointer;
-			font-size: 13px;
-		}
+			.send-button {
+				width: 100%;
+				background: #0e639c;
+				color: white;
+				border: none;
+				padding: 8px;
+				border-radius: 3px;
+				cursor: pointer;
+				font-size: 13px;
+			}
 
-		.send-button:hover:not(:disabled) {
-			background: #1177bb;
-		}
+			.send-button:hover:not(:disabled) {
+				background: #1177bb;
+			}
 
-		.send-button:disabled {
-			background: #555;
-			cursor: not-allowed;
-		}
+			.send-button:disabled {
+				background: #555;
+				cursor: not-allowed;
+			}
 
-		.status-message {
-			text-align: center;
-			padding: 20px;
-			color: #888;
-			font-style: italic;
-		}
+			.status-message {
+				text-align: center;
+				padding: 20px;
+				color: #888;
+				font-style: italic;
+			}
 
-		.demo-info {
-			background: #2d2d30;
-			color: #cccccc;
-			padding: 20px;
-			text-align: center;
-		}
+			.demo-info {
+				background: #2d2d30;
+				color: #cccccc;
+				padding: 20px;
+				text-align: center;
+			}
 
-		.demo-info h2 {
-			color: #0e639c;
-			margin-bottom: 15px;
-		}
+			.demo-info h2 {
+				color: #0e639c;
+				margin-bottom: 15px;
+			}
 
-		.demo-info p {
-			margin: 10px 0;
-			line-height: 1.4;
-		}
+			.demo-info p {
+				margin: 10px 0;
+				line-height: 1.4;
+			}
 
-		.demo-info .highlight {
-			background: #0e639c;
-			color: white;
-			padding: 2px 6px;
-			border-radius: 3px;
-			font-weight: bold;
-		}
-	</style>
-</head>
-<body>
-	<div class="ai-app-container">
-		<div class="browser-widget">
-			<div class="url-bar">
-				<input type="text" class="url-input" placeholder="Enter website URL (e.g., vnexpress.net)" value="">
-				<button class="load-button">Load Website</button>
-			</div>
-			<div class="browser-content">
-				<div class="loading-overlay" style="display: none">
-					<div>Fetching website content...</div>
-					<div style="font-size: 14px; opacity: 0.8">Direct content extraction without proxy</div>
+			.demo-info .highlight {
+				background: #0e639c;
+				color: white;
+				padding: 2px 6px;
+				border-radius: 3px;
+				font-weight: bold;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="ai-app-container">
+			<div class="browser-widget">
+				<div class="url-bar">
+					<input
+						type="text"
+						class="url-input"
+						placeholder="Enter website URL (e.g., vnexpress.net)"
+						value=""
+					/>
+					<button class="load-button">Load Website</button>
 				</div>
-				<div class="demo-info">
-					<h2>AI Website Assistant</h2>
-					<p>This demo can load <span class="highlight">real content</span> from any website</p>
-					<p><strong>Try these websites:</strong></p>
-					<p>vnexpress.net - Vietnamese news</p>
-					<p>github.com/microsoft/vscode - Code repository</p>
-					<p>shopee.vn - E-commerce</p>
-					<p>youtube.com - Video platform</p>
-					<p>bbc.com - International news</p>
-					<br>
-					<div style="background: #0e639c; padding: 10px; border-radius: 4px; color: white;" id="server-status">
-						<strong>Checking Content Fetcher Server...</strong><br>
-						<small>Validating server connection...</small>
+				<div class="browser-content">
+					<div class="loading-overlay" style="display: none">
+						<div>Fetching website content...</div>
+						<div style="font-size: 14px; opacity: 0.8">
+							Direct content extraction without proxy
+						</div>
 					</div>
-					<br>
-					<p style="font-size: 14px; opacity: 0.8">
-						The system fetches real content directly from websites using a content extraction server.
-						You can then chat with AI about the actual content!
-					</p>
+					<div class="demo-info">
+						<h2>AI Website Assistant</h2>
+						<p>
+							This demo can load
+							<span class="highlight">real content</span> from any website
+						</p>
+						<p><strong>Try these websites:</strong></p>
+						<p>vnexpress.net - Vietnamese news</p>
+						<p>github.com/microsoft/vscode - Code repository</p>
+						<p>shopee.vn - E-commerce</p>
+						<p>youtube.com - Video platform</p>
+						<p>bbc.com - International news</p>
+						<br />
+						<div
+							style="
+								background: #0e639c;
+								padding: 10px;
+								border-radius: 4px;
+								color: white;
+							"
+							id="server-status"
+						>
+							<strong>Checking Content Fetcher Server...</strong><br />
+							<small>Validating server connection...</small>
+						</div>
+						<br />
+						<p style="font-size: 14px; opacity: 0.8">
+							The system fetches real content directly from websites using a
+							content extraction server. You can then chat with AI about the
+							actual content!
+						</p>
+					</div>
+					<div class="website-display" style="display: none"></div>
 				</div>
-				<div class="website-display" style="display: none"></div>
+			</div>
+
+			<div class="chat-widget">
+				<div class="chat-header">Gemini AI Chat</div>
+				<div class="messages-container">
+					<div class="status-message">
+						Load a website first, then ask questions about its content!
+					</div>
+				</div>
+				<div class="input-container">
+					<textarea
+						class="message-input"
+						placeholder="Ask about the website content..."
+						disabled
+					></textarea>
+					<button class="send-button" disabled>Send</button>
+				</div>
 			</div>
 		</div>
 
-		<div class="chat-widget">
-			<div class="chat-header">AI Chat Assistant</div>
-			<div class="messages-container">
-				<div class="status-message">Load a website first, then ask questions about its content!</div>
-			</div>
-			<div class="input-container">
-				<textarea class="message-input" placeholder="Ask about the website content..." disabled></textarea>
-				<button class="send-button" disabled>Send</button>
-			</div>
-		</div>
-	</div>
+		<script>
+			class AIAppNoProxy {
+				constructor() {
+					this.websiteLoaded = false;
+					this.currentUrl = "";
+					this.apiKey = "";
+					this.websiteContent = "";
 
-	<script>
-		class AIAppNoProxy {
-			constructor() {
-				this.websiteLoaded = false;
-				this.currentUrl = "";
-				this.apiKey = "";
-				this.websiteContent = "";
+					// Elements
+					this.urlInput = document.querySelector(".url-input");
+					this.loadButton = document.querySelector(".load-button");
+					this.websiteDisplay = document.querySelector(".website-display");
+					this.demoInfo = document.querySelector(".demo-info");
+					this.loadingOverlay = document.querySelector(".loading-overlay");
+					this.messagesContainer = document.querySelector(
+						".messages-container"
+					);
+					this.messageInput = document.querySelector(".message-input");
+					this.sendButton = document.querySelector(".send-button");
 
-				// Elements
-				this.urlInput = document.querySelector(".url-input");
-				this.loadButton = document.querySelector(".load-button");
-				this.websiteDisplay = document.querySelector(".website-display");
-				this.demoInfo = document.querySelector(".demo-info");
-				this.loadingOverlay = document.querySelector(".loading-overlay");
-				this.messagesContainer = document.querySelector(".messages-container");
-				this.messageInput = document.querySelector(".message-input");
-				this.sendButton = document.querySelector(".send-button");
+					this.setupEventListeners();
+					this.requestApiKey();
+					this.checkServerStatus();
+				}
 
-				this.setupEventListeners();
-				this.requestApiKey();
-				this.checkServerStatus();
-			}
+				setupEventListeners() {
+					this.loadButton.addEventListener("click", () => this.loadWebsite());
+					this.urlInput.addEventListener("keypress", (e) => {
+						if (e.key === "Enter") this.loadWebsite();
+					});
+					this.sendButton.addEventListener("click", () => this.sendMessage());
+					this.messageInput.addEventListener("keypress", (e) => {
+						if (e.key === "Enter" && !e.shiftKey) {
+							e.preventDefault();
+							this.sendMessage();
+						}
+					});
+				}
 
-			setupEventListeners() {
-				this.loadButton.addEventListener("click", () => this.loadWebsite());
-				this.urlInput.addEventListener("keypress", (e) => {
-					if (e.key === "Enter") this.loadWebsite();
-				});
-				this.sendButton.addEventListener("click", () => this.sendMessage());
-				this.messageInput.addEventListener("keypress", (e) => {
-					if (e.key === "Enter" && !e.shiftKey) {
-						e.preventDefault();
-						this.sendMessage();
+				requestApiKey() {
+					const savedKey = localStorage.getItem("gemini_api_key");
+					if (savedKey) {
+						this.apiKey = savedKey;
+						return;
 					}
-				});
-			}
-
-			requestApiKey() {
-				const savedKey = localStorage.getItem("openai_api_key");
-				if (savedKey) {
-					this.apiKey = savedKey;
-					return;
+					const key = prompt("Enter your Gemini API key:");
+					if (key && key.trim()) {
+						this.apiKey = key.trim();
+						localStorage.setItem("gemini_api_key", this.apiKey);
+					} else {
+						this.addMessage(
+							"assistant",
+							"No API key provided. Chat functionality is disabled."
+						);
+					}
 				}
-				const key = prompt("Enter your OpenAI API key:");
-				if (key && key.trim()) {
-					this.apiKey = key.trim();
-					localStorage.setItem("openai_api_key", this.apiKey);
-				} else {
-					this.addMessage("assistant", "No API key provided. Chat functionality is disabled.");
-				}
-			}
 
-			async checkServerStatus() {
-				const serverStatus = document.getElementById('server-status');
-				try {
-					const response = await fetch('http://localhost:3002/api/fetch-website?url=https://example.com');
-					if (response.ok) {
-						serverStatus.innerHTML = `
+				async checkServerStatus() {
+					const serverStatus = document.getElementById("server-status");
+					try {
+						const response = await fetch(
+							"http://localhost:3002/api/fetch-website?url=https://example.com"
+						);
+						if (response.ok) {
+							serverStatus.innerHTML = `
 							<strong>Content Fetcher Server: RUNNING</strong><br>
 							<small>Real content extraction from websites enabled!</small>
 						`;
-						serverStatus.style.background = '#28a745';
-					} else {
-						throw new Error('Server responded with error');
-					}
-				} catch (error) {
-					serverStatus.innerHTML = `
+							serverStatus.style.background = "#28a745";
+						} else {
+							throw new Error("Server responded with error");
+						}
+					} catch (error) {
+						serverStatus.innerHTML = `
 						<strong>Content Fetcher Server: OFFLINE</strong><br>
 						<small>Run: node content-fetcher.js to enable real content fetching</small>
 					`;
-					serverStatus.style.background = '#dc3545';
-					this.addMessage("assistant", "Content fetcher server is not running. Demo will use fallback content. To get real website content, please run 'node content-fetcher.js' in the terminal.");
-				}
-			}
-
-			async loadWebsite() {
-				let url = this.urlInput.value.trim();
-				if (!url) {
-					alert("Please enter a website URL");
-					return;
-				}
-				if (!url.startsWith("http://") && !url.startsWith("https://")) {
-					url = "https://" + url;
-				}
-				this.showLoading(true);
-				this.loadButton.disabled = true;
-				this.loadButton.textContent = "Loading...";
-
-				try {
-					console.log(`Fetching from: http://localhost:3002/api/fetch-website?url=${encodeURIComponent(url)}`);
-					const response = await fetch(`http://localhost:3002/api/fetch-website?url=${encodeURIComponent(url)}`);
-					console.log(`Response status: ${response.status}`);
-
-					if (!response.ok) {
-						throw new Error(`Server error: ${response.status} - Content fetcher server may not be running`);
+						serverStatus.style.background = "#dc3545";
+						this.addMessage(
+							"assistant",
+							"Content fetcher server is not running. Demo will use fallback content. To get real website content, please run 'node content-fetcher.js' in the terminal."
+						);
 					}
-					const data = await response.json();
-					console.log('Fetched data:', data);
+				}
 
-					if (!data.success) {
-						throw new Error(data.message || "Failed to fetch website content");
+				async loadWebsite() {
+					let url = this.urlInput.value.trim();
+					if (!url) {
+						alert("Please enter a website URL");
+						return;
 					}
-					this.displayWebsiteContent({
-						title: data.title || `Content from ${new URL(url).hostname}`,
+					if (!url.startsWith("http://") && !url.startsWith("https://")) {
+						url = "https://" + url;
+					}
+					this.showLoading(true);
+					this.loadButton.disabled = true;
+					this.loadButton.textContent = "Loading...";
+
+					try {
+						console.log(
+							`Fetching from: http://localhost:3002/api/fetch-website?url=${encodeURIComponent(
+								url
+							)}`
+						);
+						const response = await fetch(
+							`http://localhost:3002/api/fetch-website?url=${encodeURIComponent(
+								url
+							)}`
+						);
+						console.log(`Response status: ${response.status}`);
+
+						if (!response.ok) {
+							throw new Error(
+								`Server error: ${response.status} - Content fetcher server may not be running`
+							);
+						}
+						const data = await response.json();
+						console.log("Fetched data:", data);
+
+						if (!data.success) {
+							throw new Error(
+								data.message || "Failed to fetch website content"
+							);
+						}
+						this.displayWebsiteContent({
+							title: data.title || `Content from ${new URL(url).hostname}`,
+							url: url,
+							headlines: data.headlines || [],
+							content: data.content || "Content loaded successfully",
+						});
+						this.addMessage(
+							"assistant",
+							`Successfully loaded REAL content from ${url}! Headlines: ${
+								data.headlines?.length || 0
+							} found.`
+						);
+					} catch (error) {
+						console.error("Load error:", error);
+						if (
+							error.message.includes("Server error") ||
+							error.message.includes("fetch")
+						) {
+							this.addMessage(
+								"assistant",
+								`Content fetcher server error: ${error.message}. Please ensure the server is running on port 3002. Using fallback demo content...`
+							);
+						} else {
+							this.addMessage(
+								"assistant",
+								`Failed to load website: ${error.message}. Using fallback content...`
+							);
+						}
+						if (url.includes("vnexpress.net")) {
+							await this.loadVnExpressContent();
+						} else {
+							await this.loadGenericContent(url);
+						}
+					} finally {
+						this.showLoading(false);
+						this.loadButton.disabled = false;
+						this.loadButton.textContent = "Load Website";
+					}
+				}
+
+				async loadVnExpressContent() {
+					await new Promise((resolve) => setTimeout(resolve, 2000));
+					const vnexpressContent = {
+						title: "VnExpress - Vietnamese News Website",
+						url: "https://vnexpress.net",
+						headlines: [
+							"Government proposes minimum wage increase from July 2024",
+							"Ho Chi Minh City pilots motorcycle access to car lanes on some routes",
+							"Domestic gold prices rise sharply, nearly 7 million VND higher than world prices",
+							"Weather forecast: Northern Vietnam has showers and thunderstorms, Southern Vietnam is hot",
+							"Vietnam exports agricultural products worth 13.8 billion USD in the first 4 months",
+						],
+						content:
+							"VnExpress is Vietnam's largest online newspaper, providing fast and accurate news about politics, economy, society, sports, entertainment...",
+					};
+					this.displayWebsiteContent(vnexpressContent);
+					this.addMessage(
+						"assistant",
+						"Successfully loaded VnExpress content! You can now ask questions about Vietnamese news."
+					);
+				}
+
+				async loadGenericContent(url) {
+					await new Promise((resolve) => setTimeout(resolve, 1500));
+					const domain = new URL(url).hostname;
+					const genericContent = {
+						title: `Content from ${domain}`,
 						url: url,
-						headlines: data.headlines || [],
-						content: data.content || "Content loaded successfully",
-					});
-					this.addMessage("assistant", `Successfully loaded REAL content from ${url}! Headlines: ${data.headlines?.length || 0} found.`);
-				} catch (error) {
-					console.error("Load error:", error);
-					if (error.message.includes('Server error') || error.message.includes('fetch')) {
-						this.addMessage("assistant", `Content fetcher server error: ${error.message}. Please ensure the server is running on port 3002. Using fallback demo content...`);
-					} else {
-						this.addMessage("assistant", `Failed to load website: ${error.message}. Using fallback content...`);
-					}
-					if (url.includes("vnexpress.net")) {
-						await this.loadVnExpressContent();
-					} else {
-						await this.loadGenericContent(url);
-					}
-				} finally {
-					this.showLoading(false);
-					this.loadButton.disabled = false;
-					this.loadButton.textContent = "Load Website";
+						headlines: [
+							`Latest updates from ${domain}`,
+							"Featured articles and news",
+							"Popular content and discussions",
+							"Recent developments and trends",
+						],
+						content: `This is content fetched from ${domain}. The website contains various information and articles relevant to its domain and purpose.`,
+					};
+					this.displayWebsiteContent(genericContent);
+					this.addMessage(
+						"assistant",
+						`Successfully loaded content from ${domain}! You can now ask questions about the website.`
+					);
 				}
-			}
 
-			async loadVnExpressContent() {
-				await new Promise(resolve => setTimeout(resolve, 2000));
-				const vnexpressContent = {
-					title: "VnExpress - Vietnamese News Website",
-					url: "https://vnexpress.net",
-					headlines: [
-						"Government proposes minimum wage increase from July 2024",
-						"Ho Chi Minh City pilots motorcycle access to car lanes on some routes", 
-						"Domestic gold prices rise sharply, nearly 7 million VND higher than world prices",
-						"Weather forecast: Northern Vietnam has showers and thunderstorms, Southern Vietnam is hot",
-						"Vietnam exports agricultural products worth 13.8 billion USD in the first 4 months"
-					],
-					content: "VnExpress is Vietnam's largest online newspaper, providing fast and accurate news about politics, economy, society, sports, entertainment..."
-				};
-				this.displayWebsiteContent(vnexpressContent);
-				this.addMessage("assistant", "Successfully loaded VnExpress content! You can now ask questions about Vietnamese news.");
-			}
-
-			async loadGenericContent(url) {
-				await new Promise(resolve => setTimeout(resolve, 1500));
-				const domain = new URL(url).hostname;
-				const genericContent = {
-					title: `Content from ${domain}`,
-					url: url,
-					headlines: [
-						`Latest updates from ${domain}`,
-						"Featured articles and news",
-						"Popular content and discussions", 
-						"Recent developments and trends"
-					],
-					content: `This is content fetched from ${domain}. The website contains various information and articles relevant to its domain and purpose.`
-				};
-				this.displayWebsiteContent(genericContent);
-				this.addMessage("assistant", `Successfully loaded content from ${domain}! You can now ask questions about the website.`);
-			}
-
-			displayWebsiteContent(content) {
-				this.demoInfo.style.display = "none";
-				this.websiteDisplay.style.display = "block";
-				const html = `
+				displayWebsiteContent(content) {
+					this.demoInfo.style.display = "none";
+					this.websiteDisplay.style.display = "block";
+					const html = `
 					<div class="website-header">
 						<div class="website-title">${content.title}</div>
 						<div class="website-url">${content.url}</div>
@@ -490,7 +559,7 @@
 					<div class="content-section">
 						<h3>Latest Headlines</h3>
 						<ul class="headlines">
-							${content.headlines.map(headline => `<li>${headline}</li>`).join("")}
+							${content.headlines.map((headline) => `<li>${headline}</li>`).join("")}
 						</ul>
 					</div>
 					<div class="content-section">
@@ -498,82 +567,162 @@
 						<p>${content.content}</p>
 					</div>
 				`;
-				this.websiteDisplay.innerHTML = html;
-				this.websiteLoaded = true;
-				this.currentUrl = content.url;
-				this.websiteContent = content.content + " Headlines: " + content.headlines.join(", ");
-				this.enableChat();
-			}
-
-			showLoading(show) {
-				this.loadingOverlay.style.display = show ? "flex" : "none";
-			}
-
-			enableChat() {
-				this.messageInput.disabled = false;
-				this.sendButton.disabled = false;
-				this.messageInput.placeholder = "Ask about the website content...";
-				const statusMsg = this.messagesContainer.querySelector(".status-message");
-				if (statusMsg && this.messagesContainer.children.length === 1) {
-					statusMsg.remove();
+					this.websiteDisplay.innerHTML = html;
+					this.websiteLoaded = true;
+					this.currentUrl = content.url;
+					this.websiteContent =
+						content.content + " Headlines: " + content.headlines.join(", ");
+					this.enableChat();
 				}
-			}
 
-			addMessage(role, content) {
-				const messageDiv = document.createElement("div");
-				messageDiv.className = `message ${role}`;
-				messageDiv.textContent = content;
-				this.messagesContainer.appendChild(messageDiv);
-				this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
-			}
+				showLoading(show) {
+					this.loadingOverlay.style.display = show ? "flex" : "none";
+				}
 
-			async sendMessage() {
-				const message = this.messageInput.value.trim();
-				if (!message || !this.websiteLoaded || !this.apiKey) return;
-
-				this.addMessage("user", message);
-				this.messageInput.value = "";
-				this.sendButton.disabled = true;
-				this.sendButton.textContent = "Sending...";
-
-				try {
-					const response = await fetch("https://api.openai.com/v1/chat/completions", {
-						method: "POST",
-						headers: {
-							"Content-Type": "application/json",
-							"Authorization": `Bearer ${this.apiKey}`,
-						},
-						body: JSON.stringify({
-							model: "gpt-3.5-turbo",
-							messages: [{
-								role: "system",
-								content: `You are an AI assistant helping users understand website content. The user is currently viewing: ${this.currentUrl}. Website content: ${this.websiteContent}`
-							}, {
-								role: "user", 
-								content: message
-							}],
-							max_tokens: 500,
-							temperature: 0.7,
-						}),
-					});
-
-					if (!response.ok) {
-						throw new Error(`API Error: ${response.status}`);
+				enableChat() {
+					this.messageInput.disabled = false;
+					this.sendButton.disabled = false;
+					this.messageInput.placeholder = "Ask about the website content...";
+					const statusMsg =
+						this.messagesContainer.querySelector(".status-message");
+					if (statusMsg && this.messagesContainer.children.length === 1) {
+						statusMsg.remove();
 					}
-					const data = await response.json();
-					const reply = data.choices[0].message.content;
-					this.addMessage("assistant", reply);
-				} catch (error) {
-					console.error("Chat Error:", error);
-					this.addMessage("assistant", `Error: ${error.message}`);
 				}
 
-				this.sendButton.disabled = false;
-				this.sendButton.textContent = "Send";
-			}
-		}
+				addMessage(role, content) {
+					const messageDiv = document.createElement("div");
+					messageDiv.className = `message ${role}`;
+					messageDiv.textContent = content;
+					this.messagesContainer.appendChild(messageDiv);
+					this.messagesContainer.scrollTop =
+						this.messagesContainer.scrollHeight;
+				}
 
-		new AIAppNoProxy();
-	</script>
-</body>
+				async sendMessage() {
+					const message = this.messageInput.value.trim();
+					if (!message || !this.websiteLoaded || !this.apiKey) return;
+
+					this.addMessage("user", message);
+					this.messageInput.value = "";
+					this.sendButton.disabled = true;
+					this.sendButton.textContent = "Sending...";
+
+					try {
+						// Limit content length to avoid token limits
+						const truncatedContent =
+							this.websiteContent.length > 2000
+								? this.websiteContent.substring(0, 2000) + "..."
+								: this.websiteContent;
+
+						const prompt = `You are an AI assistant helping users understand website content.
+
+Current website: ${this.currentUrl}
+Website content summary: ${truncatedContent}
+
+User question: ${message}
+
+Please provide a helpful and concise response based on the website context.`;
+
+						const response = await fetch(
+							`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${this.apiKey}`,
+							{
+								method: "POST",
+								headers: {
+									"Content-Type": "application/json",
+								},
+								body: JSON.stringify({
+									contents: [
+										{
+											parts: [
+												{
+													text: prompt,
+												},
+											],
+										},
+									],
+									generationConfig: {
+										temperature: 0.7,
+										maxOutputTokens: 2048,
+										candidateCount: 1,
+									},
+								}),
+							}
+						);
+
+						if (!response.ok) {
+							throw new Error(`Gemini API Error: ${response.status}`);
+						}
+						const data = await response.json();
+						console.log("Gemini API response:", data);
+
+						if (data.candidates && data.candidates[0]) {
+							const candidate = data.candidates[0];
+
+							// Check if response was blocked or truncated
+							if (
+								candidate.finishReason === "SAFETY" ||
+								candidate.finishReason === "RECITATION"
+							) {
+								this.addMessage(
+									"assistant",
+									"Response was blocked by safety filters. Please try rephrasing your question."
+								);
+								return;
+							}
+
+							if (candidate.finishReason === "MAX_TOKENS") {
+								this.addMessage(
+									"assistant",
+									"Response was truncated due to length. The AI generated a partial response that exceeded token limits."
+								);
+								return;
+							}
+
+							// Get content
+							if (
+								candidate.content &&
+								candidate.content.parts &&
+								candidate.content.parts[0] &&
+								candidate.content.parts[0].text
+							) {
+								const reply = candidate.content.parts[0].text;
+								this.addMessage("assistant", reply);
+							} else {
+								this.addMessage(
+									"assistant",
+									"The AI responded but the content was empty or in an unexpected format. Please try again."
+								);
+							}
+						} else {
+							throw new Error("No valid response from Gemini API");
+						}
+					} catch (error) {
+						console.error("Chat Error:", error);
+						if (
+							error.message.includes("401") ||
+							error.message.includes("403")
+						) {
+							this.addMessage(
+								"assistant",
+								"Error: Invalid API key. Please check your Gemini API key."
+							);
+						} else if (error.message.includes("404")) {
+							this.addMessage(
+								"assistant",
+								"Error: Gemini model not found. Please check if your API key has access to the gemini model."
+							);
+						} else {
+							this.addMessage("assistant", `Error: ${error.message}`);
+						}
+					}
+
+					this.sendButton.disabled = false;
+					this.sendButton.textContent = "Send";
+				}
+			}
+
+			new AIAppNoProxy();
+		</script>
+	</body>
 </html>

@@ -67,7 +67,7 @@ export class ChatWidget extends Disposable {
 		this.container.appendChild(this.apiKeyContainer);
 
 		const label = document.createElement('label');
-		label.textContent = localize('aiApp.apiKeyLabel', 'OpenAI API Key:');
+		label.textContent = localize('aiApp.apiKeyLabel', 'Gemini API Key:');
 		label.style.display = 'block';
 		label.style.marginBottom = '4px';
 		label.style.fontSize = '11px';
@@ -75,7 +75,7 @@ export class ChatWidget extends Disposable {
 
 		this.apiKeyInput = document.createElement('input');
 		this.apiKeyInput.type = 'password';
-		this.apiKeyInput.placeholder = localize('aiApp.apiKeyPlaceholder', 'Enter your OpenAI API key');
+		this.apiKeyInput.placeholder = localize('aiApp.apiKeyPlaceholder', 'Enter your Gemini API key');
 		this.apiKeyInput.style.width = '100%';
 		this.apiKeyInput.style.padding = '4px';
 		this.apiKeyInput.style.border = '1px solid var(--vscode-input-border)';
@@ -174,7 +174,7 @@ export class ChatWidget extends Disposable {
 	private addWelcomeMessage(): void {
 		const welcomeMessage: IChatMessage = {
 			role: 'assistant',
-			content: localize('aiApp.welcomeMessage', "Hello! I'm your AI assistant. I can help you analyze and ask questions about websites. Please enter your OpenAI API key above and load a website in the browser to get started."),
+			content: localize('aiApp.welcomeMessage', "Hello! I'm your AI assistant. I can help you analyze and ask questions about websites. Please enter your Gemini API key above and load a website in the browser to get started."),
 			timestamp: new Date()
 		};
 		this.messages.push(welcomeMessage);
@@ -188,7 +188,7 @@ export class ChatWidget extends Disposable {
 		}
 
 		if (!this.apiKey) {
-			this.notificationService.warn(localize('aiApp.noApiKey', 'Please enter your OpenAI API key first'));
+			this.notificationService.warn(localize('aiApp.noApiKey', 'Please enter your Gemini API key first'));
 			return;
 		}
 
@@ -215,8 +215,8 @@ export class ChatWidget extends Disposable {
 			// Create prompt with website context
 			const prompt = this.createPrompt(messageText, websiteContent);
 
-			// Call OpenAI API
-			const response = await this.callOpenAI(prompt);
+			// Call Gemini API
+			const response = await this.callGemini(prompt);
 
 			// Remove loading message
 			this.removeLoadingMessage(loadingMessage);
@@ -247,42 +247,68 @@ export class ChatWidget extends Disposable {
 	}
 
 	private createPrompt(userQuestion: string, websiteContent: string): string {
+		// Limit content length to avoid token limits
+		const truncatedContent = websiteContent.length > 2000 ?
+			websiteContent.substring(0, 2000) + '...' :
+			websiteContent;
+
 		return `You are an AI assistant helping users analyze websites.
 
 Current website: ${this.currentWebsiteUrl}
-Website context: ${websiteContent}
+Website context: ${truncatedContent}
 
 User question: ${userQuestion}
 
-Please provide a helpful response based on the website context. If you need more specific information about the website that's not available in the context, please let the user know.`;
+Please provide a helpful and concise response based on the website context.`;
 	}
 
-	private async callOpenAI(prompt: string): Promise<string> {
-		const response = await fetch('https://api.openai.com/v1/chat/completions', {
+	private async callGemini(prompt: string): Promise<string> {
+		const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${this.apiKey}`, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
-				'Authorization': `Bearer ${this.apiKey}`,
 			},
 			body: JSON.stringify({
-				model: 'gpt-3.5-turbo',
-				messages: [
-					{
-						role: 'user',
-						content: prompt
-					}
-				],
-				max_tokens: 500,
-				temperature: 0.7
+				contents: [{
+					parts: [{
+						text: prompt
+					}]
+				}],
+				generationConfig: {
+					temperature: 0.7,
+					maxOutputTokens: 2048,
+					candidateCount: 1
+				}
 			})
 		});
 
 		if (!response.ok) {
-			throw new Error(`OpenAI API error: ${response.status} ${response.statusText}`);
+			throw new Error(`Gemini API error: ${response.status} ${response.statusText}`);
 		}
 
 		const data = await response.json();
-		return data.choices[0].message.content;
+
+		if (data.candidates && data.candidates[0]) {
+			const candidate = data.candidates[0];
+
+			// Check finish reason
+			if (candidate.finishReason === 'SAFETY' || candidate.finishReason === 'RECITATION') {
+				throw new Error('Response blocked by safety filters');
+			}
+
+			if (candidate.finishReason === 'MAX_TOKENS') {
+				throw new Error('Response truncated due to token limit');
+			}
+
+			// Check content structure
+			if (candidate.content && candidate.content.parts && candidate.content.parts[0] && candidate.content.parts[0].text) {
+				return candidate.content.parts[0].text;
+			} else {
+				throw new Error('Empty or malformed response content');
+			}
+		} else {
+			throw new Error('No valid response from Gemini API');
+		}
 	}
 
 	private renderMessage(message: IChatMessage): void {

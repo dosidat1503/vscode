@@ -6,7 +6,7 @@ A complete AI-powered website assistant integrated into VS Code that can load an
 
 - **80/20 Layout**: Browser (80% width) + AI Chat (20% width)
 - **Real Content Fetching**: Loads actual content from vnexpress.net, tuoitre.vn, github.com, youtube.com, shopee.vn and more
-- **AI Chat Integration**: Chat with OpenAI GPT about website content
+- **Gemini AI Integration**: Chat with Google Gemini about website content
 - **No Proxy Needed**: Direct content extraction without iframe restrictions
 - **VS Code Integration**: Full workbench contribution system
 
@@ -15,7 +15,7 @@ A complete AI-powered website assistant integrated into VS Code that can load an
 **Main Demo**: `ai-website-assistant.html`
 
 - Real content fetching from websites
-- OpenAI chat integration
+- Gemini AI chat integration
 - VS Code dark theme UI
 
 ## 🔧 Setup
@@ -40,9 +40,10 @@ python3 -m http.server 8000
 # Demo at http://localhost:8000/ai-website-assistant.html
 ```
 
-### 4. Configure OpenAI API
+### 4. Configure Gemini API
 
-- Enter your OpenAI API key in the demo
+- Get your Gemini API key from Google AI Studio (https://makersuite.google.com/app/apikey)
+- Enter your API key in the demo
 - Key is saved to localStorage
 
 ## 🌐 Supported Websites
@@ -85,7 +86,7 @@ python3 -m http.server 8000
 
 ### AI Integration
 
-- **OpenAI GPT-3.5**: Chat about website content
+- **Google Gemini Pro**: Chat about website content
 - **Context Awareness**: AI knows current website
 - **Real-time Chat**: Immediate responses
 
@@ -115,7 +116,7 @@ The AI Website Assistant successfully:
 - ✅ Implements 80/20 browser/chat layout
 - ✅ Loads vnexpress.net without proxy
 - ✅ Fetches real content from multiple websites
-- ✅ Integrates with OpenAI for content analysis
+- ✅ Integrates with Google Gemini for content analysis
 - ✅ Provides complete standalone demo
 
 **All original requirements have been fulfilled!**
